@@ -42,3 +42,6 @@ Results are probable primes (base-2 strong test, confirmed with BPSW), not prove
 ## More
 
 See the [wiki](../../wiki) for the full command reference, center syntax, method and results so far.
+
+## Licence
+Released under the MIT License; see LICENSE. You may use, modify and redistribute the code, including in closed-source work, provided the copyright notice is kept.
