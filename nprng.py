@@ -12,7 +12,7 @@ Designed to idle quietly in a macOS terminal:
   * runs at low priority (nice), small memory, no GPU,
   * redraws a live matrix of progress,
   * stores every prime compactly as "C +/- k" in a gzip'd JSON-lines file,
-    so a 20,000-digit prime costs ~100 bytes on disk.
+    so even a 20,000-digit prime costs only a few hundred bytes on disk.
 
 Requires: pip install gmpy2
 
@@ -68,11 +68,15 @@ def parse_center(spec):
     s = spec.replace("↑↑↑", "^^^").replace("↑↑", "^^").replace("↑", "^").strip()
     if m := re.fullmatch(r"(\d+)\^\^\^(\d+)", s):
         a, b = int(m[1]), int(m[2])
-        h = 1
-        for _ in range(b):          # a^^^b = a^^(a^^(...))
-            h = int(tetration(a, h)) if h < 10 else None
-            if h is None or h > 64:
+        if b == 1:
+            return mpz(a), s
+        h = a                       # a^^^1 = a;  a^^^b = a^^(a^^^(b-1))
+        for _ in range(b - 2):
+            if h > 64:
                 raise ValueError(f"{s} is far too large")
+            h = int(tetration(a, h))
+        if h > 64:
+            raise ValueError(f"{s} is far too large")
         return tetration(a, h), s
     if m := re.fullmatch(r"(\d+)\^\^(\d+)", s):
         return tetration(int(m[1]), int(m[2])), s
